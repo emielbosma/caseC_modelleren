@@ -28,7 +28,7 @@ Vandaag begint wat moeizaam in verband met het slecht functionerende wifi op sch
 
 Uitgevoerde taken vandaag:
 - Taakverdeling maken
-- 
+- Aan opdracht 1 gewerkt
 
 
 
