@@ -22,5 +22,28 @@ Uitgevoerde taken vandaag:
 - Starten met opdracht 1
 
 
+#### 30-11-2026
+Vandaag begint wat moeizaam in verband met het slecht functionerende wifi op school. Emiel en ik hebben afgesproken dat ik verder ga met les 1 en dat hij vast aan de tweede les zal starten.
+
+
+Uitgevoerde taken vandaag:
+- Taakverdeling maken
+- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
