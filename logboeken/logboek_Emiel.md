@@ -27,3 +27,17 @@ Belangrijk voor de scripts:
  * inline comments en documentatie is enorm belangrijk: op module en scriptniveau
  * "generaters" gebruiken in scripts: zo wordt geheugen gefaseerd gebruikt i.p.v. alles in één keer (memory overflow voorkomen)
  * Goede functienaamgeving
+
+ Ik heb vandaag de infrastructuur klaargezet om te kunnen beginnen aan 
+ de opdracht over Bag-of-words. Ik heb, in dezelfde stijl als Opdracht 1 over 
+ tokenizers een directory gemaakt voor deze deelopdracht. 
+
+ We hebben vandaag een storing op het schoolnetwerk. We kunnen niet betrouwbaar 
+ op de WiFi. Ik heb daarom op mijn eigen hotspot deze dingen gepusht. 
+
+ Ik heb deze les niet stilgezeten, ik heb me ingelezen over het onderwerp 
+ "Bag of Words" tot TF-IDF berekeningen. Ik heb dit gedaan adhv filmpjes 
+ op Youtube en door het lezen van blogs. De blogs die ik voornamelijk tot me heb 
+ genomen zijn van Geeks for Geeks en Medium. De volgende les wil ik een goed begin hebben voor de opdracht. Hopelijk doet de WiFi het dan weer ;)
+ 
+  
