@@ -20,3 +20,10 @@ De werkzaamheden die ik vandaag heb verricht zijn:
 - Het logboek aangemaakt en kort aangevuld.
 - Het introductiefilmpje van les 1 bekeken. Aanvulling: ik heb ook aanvullende uitlegvideos opgezocht en bekeken.
 
+#### maandag 30 november
+
+Belangrijk voor de scripts:
+ * 1 module/package/import, meerdere scripts
+ * inline comments en documentatie is enorm belangrijk: op module en scriptniveau
+ * "generaters" gebruiken in scripts: zo wordt geheugen gefaseerd gebruikt i.p.v. alles in één keer (memory overflow voorkomen)
+ * Goede functienaamgeving
