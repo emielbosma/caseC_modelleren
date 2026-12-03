@@ -40,4 +40,10 @@ Belangrijk voor de scripts:
  op Youtube en door het lezen van blogs. De blogs die ik voornamelijk tot me heb 
  genomen zijn van Geeks for Geeks en Medium. De volgende les wil ik een goed begin hebben voor de opdracht. Hopelijk doet de WiFi het dan weer ;)
  
+ #### Donderdag 3 december
+
+ In deze laatste les van Modelleren van kanker van deze week heb ik me gefocust op het verwerken 
+ van bagofwords. Ik heb in de nlp.py bestanden dingen aangemaakt zodat ik later deze week bezig kan 
+ gaan met de verdere verwerking hiervan. Maartje was helaas ziek vandaag, dus ik heb zelf gewerkt.
+ 
   

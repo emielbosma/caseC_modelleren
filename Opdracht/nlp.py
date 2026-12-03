@@ -43,27 +43,71 @@ def build_vocabulary(documents):
 
 def encode_documents(documents, vocabulary, encoding):
     """
-    Converts tokenized document into numerical.
+    Converts tokenized documents into numerical representations.
+    Supports multi-hot, count, frequency and TF-IDF.
     """
+
     document_frequency = Counter()
 
-    for doc in documents:
-        document_frequency.update(set(doc))
+    for document in documents:
+        document_frequency.update(set(document))
 
     total_documents = len(documents)
     encoded_documents = []
 
-    for doc in documents:
+    for document in documents:
+
+        counts = Counter(document)
+        total_tokens = len(document)
+
+        vector = []
+
+        for token in vocabulary:
+
+            count = counts[token]
+
+            if encoding == "multi-hot":
+                value = int(count > 0)
+
+            elif encoding == "count":
+                value = count
+
+            elif encoding == "frequency":
+                value = count / total_tokens if total_tokens else 0
+
+            elif encoding == "tfidf":
+                tf = count / total_tokens if total_tokens else 0
+                idf = math.log(total_documents / document_frequency[token])
+                value = tf * idf
+
+            else:
+                raise ValueError(f"Unknown encoding: {encoding}")
+
+            vector.append(value)
+
+        encoded_documents.append(vector)
+
+    return encoded_documents
 
 def main(args):
-    "main function executing from commandline"
+    """
+    Main function executing from commandline.
+    """
+    if len(args) < 2:
+        print("Please provide a filename.")
+        return 1
+
     if args[1].endswith(".txt"):
         filename = args[1]
-    
+    else:
+        print("Please provide a .txt file.")
+        return 1
+
     text_content = read_text_file(filename)
-    
-    
+
     return text_content
+
+
 
 
 if __name__ == "__main__":
