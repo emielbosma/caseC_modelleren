@@ -10,6 +10,7 @@ __author__ = "Maartje van der Hulst"
 
 # Imports
 import sys
+sys.path.append("..")
 import argparse
 import nlp
 import json

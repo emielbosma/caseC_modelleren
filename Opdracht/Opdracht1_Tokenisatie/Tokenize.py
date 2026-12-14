@@ -6,12 +6,13 @@ Byte pair tokenisatie
 
 __author__ = "Maartje van der Hulst"
 
+import sys
+sys.path.append("..")
 import argparse
 import json
 from pathlib import Path
+from nlp import read_text_file, tokenize
 
-
-from nlp import read_text_file, tokenize, build_vocabulary, encode_documents
 
 def get_word_frequencies(corpus):
 
@@ -31,11 +32,12 @@ def get_vocabulary(corpus):
             if letter not in vocab:
                 vocab.append(letter)
     vocab.sort()
+    # print(vocab)
     return vocab
 
 def make_corpus_split(word_frequency):
     corpus_split = {word: [letter for letter in word] for word in word_frequency.keys()}
-
+    # print(corpus_split)
     return corpus_split
 
 def calculate_pair_frequency(word_frequency, corpus_split):
@@ -51,7 +53,7 @@ def calculate_pair_frequency(word_frequency, corpus_split):
                     pair_frequency[pair] = freq
                 else:
                     pair_frequency[pair] += freq
-
+    # print(pair_frequency)
     return pair_frequency
 
 def get_max_pair(pair_frequency):
@@ -63,32 +65,62 @@ def get_max_pair(pair_frequency):
             max = pair_frequency[pair]
         else:
             continue
-
-    return max_pair
+    print(max)
+    print(max_pair)
+    return max_pair, max
 
 
 def update_corpus_split(vocab, max_pair, word_frequency, corpus_split):
-    vocab.append(max_pair)
+    
     for word, freq in word_frequency.items():
         letterslist = corpus_split[word]
-        for i in range(0, len(letterslist)-1):
+        for i in range(0, (len(letterslist) - 1)):
             if len(letterslist) < 2:
                 continue
             else:
-                pair = letterslist[i] + letterslist[i + 1]
+                pair = [letterslist[i] + letterslist[i + 1]]
                 if pair == max_pair:
                     letterslist[i] = max_pair
                     letterslist.pop(i+1)
         corpus_split[word] = letterslist
 
+    
+    return corpus_split
+
+def looping_last_steps(word_frequency, corpus_split, vocab, tokensnumber=None, tokensfrequency=None):
+    
+    for i in range(len(corpus_split)):
+        if tokensfrequency == None:
+            if tokensnumber == len(vocab):
+                return corpus_split
+            else:
+                pair_frequency = calculate_pair_frequency(word_frequency, corpus_split)
+                max_pair, max = get_max_pair(pair_frequency)
+                corpus_split = update_corpus_split(vocab, max_pair, word_frequency, corpus_split)
+        if tokensnumber == None:
+            pair_frequency = calculate_pair_frequency(word_frequency, corpus_split)
+            max_pair, max = get_max_pair(pair_frequency)
+            if tokensfrequency > max:
+                return corpus_split
+            else:
+                corpus_split = update_corpus_split(vocab, max_pair, word_frequency, corpus_split)
+
 
     return corpus_split
 
-def looping_last_steps(loop_numbers):
+def encode_tokens(vocabulary, corpus_split, corpus):
+    translate_dict = {}
+    encoded_tokens = []
+    for n, letter in enumerate(vocabulary):
+        translate_dict[letter] = n
 
-    return 1
+    for word in corpus:
+        tokens = corpus_split[word]
+        for token in tokens:
+            number = translate_dict[token]
+            encoded_tokens.append(number)
 
-
+    return encoded_tokens
 
 def main():
 
@@ -96,55 +128,49 @@ def main():
         description="Tokenizes text file with byte pair encoding."
     )
 
-    parser.add_argument("files", nargs="+", help="Input text files.")
+    parser.add_argument("file", help="Input text files.")
     parser.add_argument(
-        "--encoding",
-        choices=["multi-hot", "count", "frequency", "tfidf"],
-        default="count"
+        "--tokensnumber",
+        required=False,
+        default=20
+    )
+    parser.add_argument(
+        "--tokensfrequency",
+        required=False
     )
 
     args = parser.parse_args()
 
-    # Read and tokenize all documents
-    documents = {
-        filename: [
-            tokenize(line)
-            for line in read_text_file(filename).splitlines()
-            if line.strip()
-        ]
-        for filename in args.files
-    }
+    # Read and text file
+    document = read_text_file(args.file)
+    corpus = tokenize(document)
 
-    # Create shared vocabulary and encoding
-    all_documents = [
-        document
-        for file in documents.values()
-        for document in file
-    ]
+    word_frequency = get_word_frequencies(corpus)
+    vocabulary = get_vocabulary(corpus)
+    split_corpus = make_corpus_split(word_frequency)
 
-    vocabulary = build_vocabulary(all_documents)
-    encoded = encode_documents(all_documents, vocabulary, args.encoding)
+    def_corpus_split = looping_last_steps(word_frequency, split_corpus, 
+                                          vocabulary, tokensnumber=args.tokensnumber,
+                                          tokensfrequency=args.tokensfrequency)
 
-    # Save separate .bow files
+
     output_dir = Path("output")
     output_dir.mkdir(exist_ok=True)
+    output_enc = {        
+        "minimal frequency to create new token needed": args.tokensfrequency,
+        "amount of tokens": len(vocabulary),
+        "tokens per word": def_corpus_split,
+        "vocabulary": vocabulary,
+    }
 
-    position = 0
+    with open(output_dir / (Path(args.file).stem + ".enc"), "w") as file:
+        json.dump(output_enc, file, indent=2)
 
-    for filename, file_documents in documents.items():
 
-        count = len(file_documents)
-
-        output = {
-            "encoding": args.encoding,
-            "vocabulary": vocabulary,
-            "documents": encoded[position:position + count]
-        }
-
-        with open(output_dir / (Path(filename).stem + ".bow"), "w") as file:
-            json.dump(output, file, indent=2)
-
-        position += count
+    encoded_text = encode_tokens(vocabulary, split_corpus, corpus)
+    with open(output_dir / (Path(args.file).stem + ".tok"), "w") as file:
+            json.dump(encoded_text, file, indent=2)
+    
 
 
 if __name__ == "__main__":
