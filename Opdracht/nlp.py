@@ -89,27 +89,14 @@ def encode_documents(documents, vocabulary, encoding):
 
     return encoded_documents
 
-def main(args):
+def main():
     """
     Main function executing from commandline.
     """
-    if len(args) < 2:
-        print("Please provide a filename.")
-        return 1
-
-    if args[1].endswith(".txt"):
-        filename = args[1]
-    else:
-        print("Please provide a .txt file.")
-        return 1
-
-    text_content = read_text_file(filename)
-
-    return text_content
-
+    
+    return 0
 
 
 
 if __name__ == "__main__":
-    exitcode = main(sys.argv)
-    sys.exit(exitcode)
+    main()

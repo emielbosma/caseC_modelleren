@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from nlp import read_text_file, tokenize
 
+corpus_split = {}
 
 def get_word_frequencies(corpus):
 
@@ -36,6 +37,7 @@ def get_vocabulary(corpus):
     return vocab
 
 def make_corpus_split(word_frequency):
+    global corpus_split
     corpus_split = {word: [letter for letter in word] for word in word_frequency.keys()}
     # print(corpus_split)
     return corpus_split
@@ -65,47 +67,59 @@ def get_max_pair(pair_frequency):
             max = pair_frequency[pair]
         else:
             continue
-    print(max)
-    print(max_pair)
+    # print(max)
+    # print(max_pair)
     return max_pair, max
 
 
 def update_corpus_split(vocab, max_pair, word_frequency, corpus_split):
+
+    vocab.append(max_pair)
     
     for word, freq in word_frequency.items():
         letterslist = corpus_split[word]
-        for i in range(0, (len(letterslist) - 1)):
+        one_short = False
+        for i in range(0, len(letterslist)-1):
+            
             if len(letterslist) < 2:
                 continue
             else:
-                pair = [letterslist[i] + letterslist[i + 1]]
+                if one_short is True:
+                    pair = letterslist[i-1] + letterslist[i]
+                elif one_short is False:
+                    pair = letterslist[i] + letterslist[i + 1]
+                print(pair)
                 if pair == max_pair:
+                    one_short = True
                     letterslist[i] = max_pair
                     letterslist.pop(i+1)
-        corpus_split[word] = letterslist
+                    print(letterslist)
+                    corpus_split[word] = letterslist
+                    
 
-    
+
+    # print(corpus_split)
     return corpus_split
 
 def looping_last_steps(word_frequency, corpus_split, vocab, tokensnumber=None, tokensfrequency=None):
-    
+
     for i in range(len(corpus_split)):
         if tokensfrequency == None:
-            if tokensnumber == len(vocab):
-                return corpus_split
-            else:
+            if tokensnumber >= len(vocab):
                 pair_frequency = calculate_pair_frequency(word_frequency, corpus_split)
                 max_pair, max = get_max_pair(pair_frequency)
-                corpus_split = update_corpus_split(vocab, max_pair, word_frequency, corpus_split)
+                update_corpus_split(vocab, max_pair, word_frequency, corpus_split)
+            else:
+                return corpus_split
         if tokensnumber == None:
             pair_frequency = calculate_pair_frequency(word_frequency, corpus_split)
             max_pair, max = get_max_pair(pair_frequency)
             if tokensfrequency > max:
                 return corpus_split
             else:
-                corpus_split = update_corpus_split(vocab, max_pair, word_frequency, corpus_split)
+                update_corpus_split(vocab, max_pair, word_frequency, corpus_split)
 
-
+    # print(corpus_split)
     return corpus_split
 
 def encode_tokens(vocabulary, corpus_split, corpus):
@@ -128,14 +142,16 @@ def main():
         description="Tokenizes text file with byte pair encoding."
     )
 
-    parser.add_argument("file", help="Input text files.")
+    parser.add_argument("--file", help="Input text files.")
     parser.add_argument(
         "--tokensnumber",
         required=False,
+        type=int,
         default=20
     )
     parser.add_argument(
         "--tokensfrequency",
+        type=int,
         required=False
     )
 
@@ -145,9 +161,13 @@ def main():
     document = read_text_file(args.file)
     corpus = tokenize(document)
 
+    global split_corpus
+
     word_frequency = get_word_frequencies(corpus)
     vocabulary = get_vocabulary(corpus)
     split_corpus = make_corpus_split(word_frequency)
+
+    
 
     def_corpus_split = looping_last_steps(word_frequency, split_corpus, 
                                           vocabulary, tokensnumber=args.tokensnumber,
